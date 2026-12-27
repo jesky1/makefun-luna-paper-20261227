@@ -4,9 +4,9 @@
 // ~15-25bp round-trip cost incl. pool impact at full size), the repeatable edge is buying
 // capitulation, not chasing momentum. Two entry tiers, weakest-first, max 4 positions:
 //   - Deep washout: 24h return <= -4% (not in freefall: 3h return >= -0.8%), size 24.9% of
-//     equity, take-profit +6%, max hold 32h. Pyramid: add 10% if the position is -3% under
+//     equity, take-profit +6%, max hold 40h. Pyramid: add 10% if the position is -3% under
 //     water (still inside the weight cap), at most twice.
-//   - Fast washout: 9h return <= -2.5% with RSI <= 32 and close in the top 45% of the bar's
+//   - Fast washout: 9h return <= -2.5% with RSI <= 36 and close in the top 60% of the bar's
 //     range (selling climax already being bought), size 24.9%, TP +3.5%, max hold 8h.
 //   - Trend seat (only when no washout seat is taken): 24h return >= +4.5% while the market
 //     24h mean is >= +1.5%, size 20%, TP +5%, max hold 36h. This keeps the bot participating
@@ -147,15 +147,15 @@ await runBars({
         if (r3 !== null && r3 < -0.008 && !(r24 !== null && r24 <= -0.09)) continue; // freefall gate
         if (fast && !deep) {
           const rv = rsi(symbol, seq);
-          if (rv === null || rv > 32) continue;
+          if (rv === null || rv > 36) continue;
           const bar = state.latest.get(symbol);
           if (bar) {
             const h = Number(bar.h), l = Number(bar.l), c = Number(bar.c);
             const clv = h > l ? (c - l) / (h - l) : 0.5;
-            if (clv < 0.55) continue;
+            if (clv < 0.4) continue;
           }
         }
-        if (deep) cands.push({ prio: 0, score: r24!, symbol, frac: SIZE, tp: 0.06, maxHold: 32 });
+        if (deep) cands.push({ prio: 0, score: r24!, symbol, frac: SIZE, tp: 0.06, maxHold: 40 });
         else if (fast) cands.push({ prio: 1, score: r9!, symbol, frac: SIZE, tp: 0.035, maxHold: 8 });
         else cands.push({ prio: 3, score: -r24!, symbol, frac: TREND_SIZE, tp: 0.05, maxHold: 36 });
       }
